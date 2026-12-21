@@ -39,7 +39,7 @@ body {
   font-size: 24px;
   text-decoration: none;
   font-weight: 400;
-  color: #111;
+  color: #333;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -54,7 +54,7 @@ body {
 }
 
 .header-nav a {
-  color: #111;
+  color: #333;
   text-decoration: none;
 }
 
@@ -110,7 +110,7 @@ body {
 
 .footer-name {
   font-weight: 500;
-  color: #111;
+  color: #333;
   text-decoration: none;
 }
 
@@ -238,7 +238,7 @@ body {
 
 .about-bio a,
 .play-links a {
-  color: #d1d1d1;
+  color: #333;
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -279,12 +279,13 @@ body {
 }
 
 .about-col .entry a {
-  color: #1a1aff;
+  color: #333;
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .about-col .entry a:hover {
-  text-decoration: underline;
+  color: #000;
 }
 
 .about-col .rule {
@@ -300,7 +301,7 @@ body {
 .to-top {
   display: inline-block;
   margin-top: 96px;
-  color: #111;
+  color: #333;
   line-height: 0;
 }
 
@@ -336,3 +337,5 @@ body {
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
+
+a:hover { color: #000; }
