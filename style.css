@@ -9,6 +9,7 @@
 }
 
 html {
+  scroll-behavior: smooth;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -307,4 +308,8 @@ body {
   .about-bio { font-size: 17px; margin-bottom: 48px; }
   .about-cols { grid-template-columns: 1fr; gap: 40px; }
   .to-top { margin-top: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

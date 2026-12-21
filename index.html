@@ -24,6 +24,10 @@
 
   <main class="work" id="work"></main>
 
+  <a class="to-top" href="#" aria-label="Back to top">
+    <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 17V1M1.5 7.5 8 1l6.5 6.5"/></svg>
+  </a>
+
   <footer class="footer">
     <div class="footer-left">
       <span class="footer-name">Tim Carpenter</span>
@@ -193,9 +197,19 @@
       const work = document.getElementById('work');
       work.innerHTML = '';
 
-      // Shuffle order, then assign a fresh random size to every item
-      const shuffled = shuffle(media).map(withRandomSize);
-      const groups = buildGroups(shuffled);
+      // Rule: the first project is always "Working with the Machine",
+      // the second is random, then everything else is shuffled.
+      const lead = media.find(m => m.file === 'working-with-the-machine.mp4');
+      const rest = shuffle(media.filter(m => m !== lead));
+      const second = rest.shift();
+      const opening = [lead, second].map(withRandomSize);
+      const remaining = rest.map(withRandomSize);
+
+      // The two opening projects each get their own row; the rest may pair up.
+      const groups = [
+        ...opening.map(item => ({ type: 'solo', items: [item] })),
+        ...buildGroups(remaining)
+      ];
 
       groups.forEach(group => {
         const moment = document.createElement('div');
@@ -252,6 +266,11 @@
       }, { threshold: 0.05 });
       items.forEach(item => observer.observe(item));
     }
+
+    document.querySelector('.to-top').addEventListener('click', e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
     render();
   </script>

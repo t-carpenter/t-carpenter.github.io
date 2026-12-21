@@ -31,7 +31,7 @@
       digital experiences, and motion design. In addition to client work, I contribute
       to the design community through lectures and workshops. I hold an MFA in Design
       from California College of the Arts and a BFA in Design from Western Michigan
-      University. I am also the Co-founder of <a href="#">Hooray &amp; Co.</a>
+      University. I am also the Co-Founder of Hooray Sock Co.
     </p>
 
     <div class="about-cols">
@@ -99,7 +99,7 @@
 
     </div>
 
-    <a class="to-top" href="#top" aria-label="Back to top">
+    <a class="to-top" href="#" aria-label="Back to top">
       <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 17V1M1.5 7.5 8 1l6.5 6.5"/></svg>
     </a>
   </main>
@@ -116,6 +116,13 @@
       <a href="https://www.linkedin.com/in/timdcarpenter/" target="_blank" rel="noopener">LinkedIn</a>
     </div>
   </footer>
+
+  <script>
+    document.querySelector(".to-top").addEventListener("click", function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
 
 </body>
 </html>
