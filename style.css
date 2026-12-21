@@ -36,26 +36,32 @@ body {
 
 .header-name {
   font-size: 24px;
+  text-decoration: none;
   font-weight: 400;
   color: #111;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
-.header-bio {
+.header-nav {
+  justify-self: end;
+  display: flex;
+  gap: 28px;
   font-size: 24px;
-  line-height: 1.45;
-  color: #333;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
-.header-bio a {
-  color: #333;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.header-bio a:hover {
+.header-nav a {
   color: #111;
+  text-decoration: none;
+}
+
+.header-nav a:hover,
+.header-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
 }
 
 /* ---- Work ---- */
@@ -157,13 +163,18 @@ body {
   }
 
   .header {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr auto;
     gap: 16px;
     padding: 32px 0 48px;
   }
 
-  .header-name {
+  .header-name,
+  .header-nav {
     font-size: 18px;
+  }
+
+  .header-nav {
+    gap: 20px;
   }
 
   /* Single column image stack */
@@ -203,4 +214,97 @@ body {
   .footer-right {
     grid-column: 2;
   }
+}
+
+/* ============================================
+   About page
+   ============================================ */
+
+.about-title {
+  font-size: clamp(56px, 8vw, 112px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 56px;
+}
+
+.about-bio {
+  max-width: 680px;
+  font-size: 20px;
+  line-height: 1.45;
+  color: #111;
+  margin-bottom: 72px;
+}
+
+.about-bio a {
+  color: #111;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-cols {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 48px 40px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.about-col h2 {
+  font-size: 13px;
+  font-weight: 400;
+  color: #111;
+  margin-bottom: 16px;
+}
+
+.about-col h2:not(:first-child) {
+  margin-top: 40px;
+}
+
+.about-col .entry {
+  margin-bottom: 14px;
+  color: #888;
+}
+
+.about-col .entry b {
+  display: block;
+  font-weight: 400;
+  color: #111;
+}
+
+.about-col .entry a {
+  color: #1a1aff;
+  text-decoration: none;
+}
+
+.about-col .entry a:hover {
+  text-decoration: underline;
+}
+
+.about-col .rule {
+  color: #888;
+  margin: 14px 0;
+}
+
+.about-col ul {
+  list-style: none;
+  color: #888;
+}
+
+.to-top {
+  display: inline-block;
+  margin-top: 96px;
+  color: #111;
+  line-height: 0;
+}
+
+@media (max-width: 1024px) {
+  .about-cols { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .about-title { margin-bottom: 32px; }
+  .about-bio { font-size: 17px; margin-bottom: 48px; }
+  .about-cols { grid-template-columns: 1fr; gap: 40px; }
+  .to-top { margin-top: 56px; }
 }
