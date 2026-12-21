@@ -360,7 +360,7 @@ body {
   color: #888;
 }
 
-.play-card:hover .play-title {
+a.play-card:hover .play-title {
   color: #000;
   text-decoration: underline;
   text-underline-offset: 3px;
