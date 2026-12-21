@@ -39,7 +39,8 @@ body {
   font-size: 24px;
   text-decoration: none;
   font-weight: 400;
-  color: #6b6b6b;
+  color: #000;
+  transition: color 0.2s ease;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -54,8 +55,14 @@ body {
 }
 
 .header-nav a {
-  color: #6b6b6b;
+  color: #000;
+  transition: color 0.2s ease;
   text-decoration: none;
+}
+
+.header-name:hover,
+.header-nav a:hover {
+  color: #6b6b6b;
 }
 
 .header-nav a:hover,
