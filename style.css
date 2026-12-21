@@ -236,10 +236,16 @@ body {
   margin-bottom: 72px;
 }
 
-.about-bio a {
-  color: #111;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.about-bio a,
+.play-links a {
+  color: #d1d1d1;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.about-bio a:hover,
+.play-links a:hover {
+  color: #000;
 }
 
 .about-cols {
@@ -311,4 +317,22 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+}
+
+/* ============================================
+   Play page
+   ============================================ */
+
+.play-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.play-links a {
+  font-size: clamp(56px, 8vw, 112px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
