@@ -95,7 +95,6 @@ body {
 .footer {
   margin-top: 120px;
   padding: 24px 0 52px;
-  border-top: 0.5px solid #e0e0dc;
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 24px;
@@ -112,6 +111,7 @@ body {
 .footer-name {
   font-weight: 500;
   color: #111;
+  text-decoration: none;
 }
 
 .footer-sub {
@@ -127,8 +127,7 @@ body {
 
 .footer-right a {
   color: #333;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 
 .footer-right a:hover {
