@@ -52,15 +52,26 @@
     const photos = [
       'amsterdam_2026_01.jpeg',
       'florence_2026_01.jpeg',
+      'Eclipse_Librating_Moon~medium.mp4',
     ];
     let media = [];
 
     function loadPhotos() {
       return Promise.all(photos.map(file => new Promise(resolve => {
-        const probe = new Image();
-        probe.onload = () => resolve({ file, type: 'image', ratio: probe.naturalWidth / probe.naturalHeight });
-        probe.onerror = () => resolve(null);
-        probe.src = 'images/photos/' + file;
+        const src = 'images/photos/' + encodeURIComponent(file);
+        if (/\.(mp4|webm|mov)$/i.test(file)) {
+          const probe = document.createElement('video');
+          probe.preload = 'metadata';
+          probe.muted = true;
+          probe.onloadedmetadata = () => resolve({ file, type: 'video', ratio: probe.videoWidth / probe.videoHeight });
+          probe.onerror = () => resolve(null);
+          probe.src = src;
+        } else {
+          const probe = new Image();
+          probe.onload = () => resolve({ file, type: 'image', ratio: probe.naturalWidth / probe.naturalHeight });
+          probe.onerror = () => resolve(null);
+          probe.src = src;
+        }
       }))).then(list => list.filter(Boolean));
     }
 
@@ -132,13 +143,13 @@
         v.playsInline = true;
         v.style.cssText = styleStr;
         const s = document.createElement('source');
-        s.src = `images/photos/${item.file}`;
+        s.src = `images/photos/${encodeURIComponent(item.file)}`;
         s.type = 'video/mp4';
         v.appendChild(s);
         return v;
       } else {
         const img = document.createElement('img');
-        img.src = `images/photos/${item.file}`;
+        img.src = `images/photos/${encodeURIComponent(item.file)}`;
         img.alt = item.file.replace(/\.[^.]+$/, '').replace(/-/g, ' ');
         img.loading = 'lazy';
         img.style.cssText = styleStr;
