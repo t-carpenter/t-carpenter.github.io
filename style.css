@@ -2,6 +2,14 @@
    Tim Carpenter — tim-carpenter.com
    ============================================ */
 
+@font-face {
+  font-family: 'Overused Grotesk';
+  src: url('/OverusedGrotesk-Roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -16,7 +24,7 @@ html {
 }
 
 body {
-  font-family: 'Schibsted Grotesk', -apple-system, Helvetica Neue, Arial, sans-serif;
+  font-family: 'Overused Grotesk', -apple-system, Helvetica Neue, Arial, sans-serif;
   background: #ffffff;
   color: #111;
   max-width: 1600px;
