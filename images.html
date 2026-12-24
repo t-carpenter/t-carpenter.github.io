@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Images — an ongoing collection of photographs, some mine, some found.">
+  <title>Images — Tim Carpenter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+
+  <header class="header">
+    <a class="header-name" href="/">Tim Carpenter</a>
+    <nav class="header-nav">
+      <a href="/about.html">About</a>
+      <a href="/play.html">Play</a>
+    </nav>
+  </header>
+
+  <main class="work" id="work"></main>
+
+  <a class="to-top" href="#" aria-label="Back to top">
+    <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 17V1M1.5 7.5 8 1l6.5 6.5"/></svg>
+  </a>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <a class="footer-name" href="/">Tim Carpenter</a>
+      <span class="footer-sub">Creative Director/Designer</span>
+      <span class="footer-sub">San Francisco, CA</span>
+    </div>
+    <div class="footer-right">
+      <a href="mailto:timdcarpenter@protonmail.com">Contact</a>
+      <a href="https://www.instagram.com/timdcarpenter" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.linkedin.com/in/timdcarpenter/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </footer>
+
+  <script>
+    // ── Height map ───────────────────────────────────────────────
+    const heights = { s: 300, m: 400, l: 500 };
+    const sizeKeys = Object.keys(heights);
+
+    // ── Photo list ───────────────────────────────────────────────
+    // Add file names here after uploading to images/photos/.
+    // Proportions are measured automatically from each file.
+    const photos = [
+      'amsterdam_2026.jpg',
+      'florence_2026_01.jpg',
+      'moon_900x900.mp4',
+      'NL-B.jpg',
+      'ocean-beach-2026-01.jpg',
+      'tc-karel-martens.jpg',
+    ];
+    let media = [];
+
+    function loadPhotos() {
+      return Promise.all(photos.map(file => new Promise(resolve => {
+        const src = 'images/photos/' + encodeURIComponent(file);
+        if (/\.(mp4|webm|mov)$/i.test(file)) {
+          const probe = document.createElement('video');
+          probe.preload = 'metadata';
+          probe.muted = true;
+          probe.onloadedmetadata = () => resolve({ file, type: 'video', ratio: probe.videoWidth / probe.videoHeight });
+          probe.onerror = () => resolve(null);
+          probe.src = src;
+        } else {
+          const probe = new Image();
+          probe.onload = () => resolve({ file, type: 'image', ratio: probe.naturalWidth / probe.naturalHeight });
+          probe.onerror = () => resolve(null);
+          probe.src = src;
+        }
+      }))).then(list => list.filter(Boolean));
+    }
+
+    // ── Left offset positions (% of container) ──────────────────
+    const offsets = [0, 8, 18, 28, 40, 52, 62];
+
+    // ── Vertical gap between moments (px) ───────────────────────
+    const gapMin = 48;
+    const gapMax = 96;
+
+    // ── Helpers ──────────────────────────────────────────────────
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randBetween(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Assign a random size to an item, returning a new object
+    // (keeps the original media list untouched between renders)
+    function withRandomSize(item) {
+      return { ...item, size: pick(sizeKeys) };
+    }
+
+    // Calculate pixel width from height and aspect ratio
+    function calcWidth(item) {
+      const h = heights[item.size];
+      const r = item.ratio || 1;
+      return Math.round(h * r);
+    }
+
+    // ── Grouping: solo or pair (~30% chance) ────────────────────
+    function buildGroups(items) {
+      const groups = [];
+      let i = 0;
+      while (i < items.length) {
+        if (i + 1 < items.length && Math.random() < 0.30) {
+          groups.push({ type: 'pair', items: [items[i], items[i + 1]] });
+          i += 2;
+        } else {
+          groups.push({ type: 'solo', items: [items[i]] });
+          i++;
+        }
+      }
+      return groups;
+    }
+
+    // ── Build a single media element ─────────────────────────────
+    function buildElement(item) {
+      const h = heights[item.size];
+      const w = calcWidth(item);
+      const styleStr = `height:${h}px; width:${w}px; display:block;`;
+
+      if (item.type === 'video') {
+        const v = document.createElement('video');
+        v.autoplay = true;
+        v.loop = true;
+        v.muted = true;
+        v.playsInline = true;
+        v.style.cssText = styleStr;
+        const s = document.createElement('source');
+        s.src = `images/photos/${encodeURIComponent(item.file)}`;
+        s.type = 'video/mp4';
+        v.appendChild(s);
+        return v;
+      } else {
+        const img = document.createElement('img');
+        img.src = `images/photos/${encodeURIComponent(item.file)}`;
+        img.alt = item.file.replace(/\.[^.]+$/, '').replace(/-/g, ' ');
+        img.loading = 'lazy';
+        img.style.cssText = styleStr;
+        return img;
+      }
+    }
+
+    // ── Check if a pair would overflow the page ──────────────────
+    function pairFits(itemA, itemB, offsetPct) {
+      const containerW = document.getElementById('work').offsetWidth;
+      const availableW = containerW * (1 - offsetPct / 100);
+      const wA = calcWidth(itemA);
+      const wB = calcWidth(itemB);
+      return (wA + wB + 4) <= availableW; // 4px gap
+    }
+
+    // ── Check if a single image would overflow the page ──────────
+    function soloFits(item, offsetPct) {
+      const containerW = document.getElementById('work').offsetWidth;
+      const availableW = containerW * (1 - offsetPct / 100);
+      return calcWidth(item) <= availableW;
+    }
+
+    // ── Render ───────────────────────────────────────────────────
+    function render() {
+      const work = document.getElementById('work');
+      work.innerHTML = '';
+
+      // Rule: the first item is always amsterdam_2026.jpg on its own row;
+      // everything else is shuffled with random sizes, then grouped.
+      const lead = media.find(m => m.file === 'amsterdam_2026.jpg');
+      const rest = shuffle(media.filter(m => m !== lead)).map(withRandomSize);
+      const groups = [
+        ...(lead ? [{ type: 'solo', items: [withRandomSize(lead)] }] : []),
+        ...buildGroups(rest)
+      ];
+
+      groups.forEach(group => {
+        const moment = document.createElement('div');
+        moment.className = 'moment reveal-item';
+
+        if (group.type === 'solo') {
+          const item = group.items[0];
+          const safeOffsets = offsets.filter(o => soloFits(item, o));
+          const offset = safeOffsets.length > 0 ? pick(safeOffsets) : 0;
+          moment.style.paddingLeft = `${offset}%`;
+          moment.style.marginBottom = `${randBetween(gapMin, gapMax)}px`;
+          moment.appendChild(buildElement(item));
+
+        } else {
+          // Only use offsets where both images will fit without overflow
+          const safeOffsets = offsets.filter(o =>
+            pairFits(group.items[0], group.items[1], o)
+          );
+          // Fall back to solo if no safe offset exists
+          if (safeOffsets.length === 0) {
+            const item = group.items[0];
+            moment.style.paddingLeft = '0%';
+            moment.style.marginBottom = `${randBetween(gapMin, gapMax)}px`;
+            moment.appendChild(buildElement(item));
+          } else {
+            const offset = pick(safeOffsets);
+            moment.style.paddingLeft = `${offset}%`;
+            moment.style.marginBottom = `${randBetween(gapMin, gapMax)}px`;
+            moment.style.display = 'flex';
+            moment.style.gap = '4px';
+            moment.style.alignItems = 'flex-start';
+            group.items.forEach(item => {
+              moment.appendChild(buildElement(item));
+            });
+          }
+        }
+
+        work.appendChild(moment);
+      });
+
+      observeItems();
+    }
+
+    // ── Scroll fade-in ───────────────────────────────────────────
+    function observeItems() {
+      const items = document.querySelectorAll('.reveal-item');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05 });
+      items.forEach(item => observer.observe(item));
+    }
+
+    document.querySelector('.to-top').addEventListener('click', e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    loadPhotos().then(list => { media = list; render(); });
+  </script>
+
+</body>
+</html>
