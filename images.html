@@ -11,6 +11,34 @@
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    .fig { display: block; scroll-margin-top: 24px; }
+    .tag {
+      display: inline-block;
+      background: #000;
+      color: #fff;
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      padding: 3px 5px;
+      margin-top: 4px;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+    .tag:hover { background: #6b6b6b; color: #fff; }
+    .index {
+      margin-top: 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .index-item { display: flex; align-items: flex-start; gap: 16px; scroll-margin-top: 24px; }
+    .index-item .tag { margin-top: 1px; flex: none; }
+    .index-text { display: flex; flex-direction: column; gap: 2px; color: #111; }
+    .index-desc { color: #888; }
+  </style>
 </head>
 <body>
 
@@ -23,6 +51,8 @@
   </header>
 
   <main class="work" id="work"></main>
+
+  <section class="index" id="index" aria-label="Image index"></section>
 
   <a class="to-top" href="#" aria-label="Back to top">
     <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 17V1M1.5 7.5 8 1l6.5 6.5"/></svg>
@@ -47,31 +77,31 @@
     const sizeKeys = Object.keys(heights);
 
     // ── Photo list ───────────────────────────────────────────────
-    // Add file names here after uploading to images/photos/.
+    // Add an entry here after uploading to images/photos/.
+    // n = tag number, title = index caption, desc = optional longer text.
     // Proportions are measured automatically from each file.
     const photos = [
-      'amsterdam_2026.jpg',
-      'florence_2026_01.jpg',
-      'moon_900x900.mp4',
-      'NL-B.jpg',
-      'ocean-beach-2026-01.jpg',
-      'tc-karel-martens.jpg',
+      { n: 1, file: 'amsterdam_2026.jpg',          title: 'Amsterdam, 2026',                  desc: '' },
+      { n: 2, file: 'moon_900x900.mp4',            title: 'Eclipse Librating Moon, NASA',     desc: '' },
+      { n: 3, file: 'florence_2026_01.jpg',        title: 'Florence, 2026',                   desc: '' },
+      { n: 4, file: 'NL-B.jpg',                    title: 'NL-B, 2026',                       desc: '' },
+      { n: 5, file: 'ocean-beach-2026-01.jpg',     title: 'Ocean Beach, San Francisco, 2026', desc: '' },
     ];
     let media = [];
 
     function loadPhotos() {
-      return Promise.all(photos.map(file => new Promise(resolve => {
-        const src = 'images/photos/' + encodeURIComponent(file);
-        if (/\.(mp4|webm|mov)$/i.test(file)) {
+      return Promise.all(photos.map(p => new Promise(resolve => {
+        const src = 'images/photos/' + encodeURIComponent(p.file);
+        if (/\.(mp4|webm|mov)$/i.test(p.file)) {
           const probe = document.createElement('video');
           probe.preload = 'metadata';
           probe.muted = true;
-          probe.onloadedmetadata = () => resolve({ file, type: 'video', ratio: probe.videoWidth / probe.videoHeight });
+          probe.onloadedmetadata = () => resolve({ ...p, type: 'video', ratio: probe.videoWidth / probe.videoHeight });
           probe.onerror = () => resolve(null);
           probe.src = src;
         } else {
           const probe = new Image();
-          probe.onload = () => resolve({ file, type: 'image', ratio: probe.naturalWidth / probe.naturalHeight });
+          probe.onload = () => resolve({ ...p, type: 'image', ratio: probe.naturalWidth / probe.naturalHeight });
           probe.onerror = () => resolve(null);
           probe.src = src;
         }
@@ -133,7 +163,7 @@
     }
 
     // ── Build a single media element ─────────────────────────────
-    function buildElement(item) {
+    function buildMedia(item) {
       const h = heights[item.size];
       const w = calcWidth(item);
       const styleStr = `height:${h}px; width:${w}px; display:block;`;
@@ -158,6 +188,52 @@
         img.style.cssText = styleStr;
         return img;
       }
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    // Media element + numbered tag underneath, wrapped in one block.
+    function buildElement(item) {
+      const fig = document.createElement('div');
+      fig.className = 'fig';
+      fig.id = 'img-' + pad(item.n);
+      fig.appendChild(buildMedia(item));
+      const tag = document.createElement('a');
+      tag.className = 'tag';
+      tag.href = '#idx-' + pad(item.n);
+      tag.textContent = pad(item.n);
+      tag.setAttribute('aria-label', 'Image ' + pad(item.n) + ' details');
+      fig.appendChild(tag);
+      return fig;
+    }
+
+    // Index at the bottom of the page, always in numeric order.
+    function buildIndex() {
+      const box = document.getElementById('index');
+      box.innerHTML = '';
+      [...media].sort((a, b) => a.n - b.n).forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'index-item';
+        row.id = 'idx-' + pad(item.n);
+        const num = document.createElement('a');
+        num.className = 'tag';
+        num.href = '#img-' + pad(item.n);
+        num.textContent = pad(item.n);
+        num.setAttribute('aria-label', 'Back to image ' + pad(item.n));
+        const text = document.createElement('div');
+        text.className = 'index-text';
+        const title = document.createElement('span');
+        title.textContent = item.title;
+        text.appendChild(title);
+        if (item.desc) {
+          const d = document.createElement('span');
+          d.className = 'index-desc';
+          d.textContent = item.desc;
+          text.appendChild(d);
+        }
+        row.append(num, text);
+        box.appendChild(row);
+      });
     }
 
     // ── Check if a pair would overflow the page ──────────────────
@@ -229,6 +305,7 @@
         work.appendChild(moment);
       });
 
+      buildIndex();
       observeItems();
     }
 
